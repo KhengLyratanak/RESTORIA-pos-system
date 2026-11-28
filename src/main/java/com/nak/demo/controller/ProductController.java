@@ -7,7 +7,6 @@ import com.nak.demo.dto.product.ProductDto;
 import com.nak.demo.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -34,10 +33,10 @@ public class ProductController {
     }
 
     @GetMapping()
-    public ResponseEntity<Response> listProduct() {
-        List<ProductResponseDto> dtos = productService.listProduct();
+    public ResponseEntity<Response> listProducts() {
+        List<ProductResponseDto> products = productService.listProduct();
          return ResponseEntity.status(HttpStatus.OK)
-                 .body(Response.success("200","success","successfully retrieved product",dtos ));
+                 .body(Response.success("200","success","successfully retrieved product",products ));
     }
 
     @GetMapping("/{id}")

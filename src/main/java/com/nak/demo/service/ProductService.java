@@ -13,6 +13,10 @@ import com.nak.demo.dto.product.ProductResponseDto;
 import com.nak.demo.mapper.ProductMapper;
 import com.nak.demo.web.CloudinaryStorage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -50,21 +54,21 @@ public class ProductService {
 
     }
 
+    @Cacheable(value = "products",key = "'all'")
     public List<ProductResponseDto> listProduct() {
         List<Product> products = productRepository.findAll();
-
-        List<ProductResponseDto> dtos = mapper.toDtoList(products);
 
        return mapper.toDtoList(products);
 
     }
-
+    @Cacheable(value = "products", key = "#productId")
     public ProductResponseDto getProduct(Long productId){
         Product product = productRepository.findById(productId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("product not found with id:" +productId));
             return mapper.toDto(product);
     }
+    @CacheEvict(value = "products", key = "'all'")
     public void createProduct(ProductDto product) {
         if (productRepository.existsByProductName(product.getName())) {
             throw new DuplicateException("product is already existed");
@@ -74,6 +78,10 @@ public class ProductService {
         productRepository.save(productEntity);
 
     }
+    @Caching(evict = {
+            @CacheEvict(value = "products", key = "#productId"),
+            @CacheEvict(value = "products", key = "'all'")
+    })
     public void updateProduct(Long productId, ProductDto payload) {
         Product existing = productRepository.findById(productId)
                 .orElseThrow(() ->
@@ -84,6 +92,10 @@ public class ProductService {
         productRepository.save(existing);
 
     }
+    @Caching(evict = {
+            @CacheEvict(value = "products", key = "#productId"),
+            @CacheEvict(value = "products", key = "'all'")
+    })
     public void deleteProduct(Long productId) {
         if (!productRepository.existsById(productId)) {
             throw new ResourceNotFoundException("product not found with id :" + productId);

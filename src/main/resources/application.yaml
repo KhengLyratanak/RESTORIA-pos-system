@@ -2,22 +2,28 @@ spring:
   application:
     name: New Demo
 
-  # Render sets DB_URL / DB_USERNAME / DB_PASSWORD (your Neon database).
-  # Without them (on your PC) the local database is used.
+  # PC: uses the local Docker database below.
+  # Render: DB_URL / DB_USERNAME / DB_PASSWORD (your Neon database) replace these.
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/project}
     username: ${DB_USERNAME:admin}
-    password: ${DB_PASSWORD:admin}
+    password: ${DB_PASSWORD:MySecurePassword}
     driver-class-name: org.postgresql.Driver
 
+  # PC: your Redis in Docker (docker/redis/docker-compose.yaml).
+  # Render: set REDIS_HOST / REDIS_PORT / REDIS_PASSWORD, or set CACHE_TYPE=simple to run without Redis.
   data:
     redis:
-      host: localhost
-      port: 6379
-      password: MyVerySecurePassword
-  #configuration cache type
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:MyVerySecurePassword}
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 50
+
   cache:
-    type: redis
+    type: ${CACHE_TYPE:redis}
 
   servlet:
     multipart:
@@ -42,18 +48,18 @@ config:
     expiration: 3600000
     refresh-token-expiration: 10800000
 
-pagination:
-  base-url: ${PUBLIC_API_URL:http://localhost:8080/api/v1}
-  uri:
-    product: /products/paginated
-    stock: /stocks/paginated
-    supplier: /suppliers/paginated
-    user: /users/paginated
-    order: /orders/paginated
+  pagination:
+    base-url: ${PUBLIC_API_URL:http://localhost:8080/api/v1}
+    uri:
+      product: /products/paginated
+      stock: /stocks/paginated
+      supplier: /suppliers/paginated
+      user: /users/paginated
+      order: /orders/paginated
 
 bakong:
   base-url: https://api-bakong.nbc.gov.kh
-  # Set BAKONG_TOKEN in Render. Without it the app still starts, but KHQR payment checks fail.
+  # Set BAKONG_TOKEN in Render (or in IntelliJ to test KHQR on your PC).
   token: ${BAKONG_TOKEN:}
   account-id: abaakhppxxx@abaa
   account-information: "007902781"
