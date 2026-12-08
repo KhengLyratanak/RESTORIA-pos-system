@@ -47,6 +47,8 @@ public class ProductService {
     @Autowired
     private CloudinaryStorage cloudinary;
 
+    @Cacheable(value = "products-paginated", key = "T(String).valueOf(#pageable.getPageNumber()).concat('" +
+            "-').concat(T(String).valueOf(#pageable.getPageSize()))")
     public PagenatedResponse listProductWithPagination(Pageable pageable) {
         Page<Product> productPages = productRepository.findAll(pageable);
         Page<ProductResponseDto> productPagesDto = productPages.map(product -> mapper.toDto(product));
@@ -68,7 +70,7 @@ public class ProductService {
                         new ResourceNotFoundException("product not found with id:" +productId));
             return mapper.toDto(product);
     }
-    @CacheEvict(value = "products", key = "'all'")
+    @CachePut(value = "products", key = "'all'")
     public void createProduct(ProductDto product) {
         if (productRepository.existsByProductName(product.getName())) {
             throw new DuplicateException("product is already existed");
