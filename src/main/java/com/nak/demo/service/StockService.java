@@ -11,6 +11,9 @@ import com.nak.demo.dto.stock.StockResponseDto;
 import com.nak.demo.exception.model.UnprocessableEntityException;
 import com.nak.demo.mapper.StockMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -31,6 +34,7 @@ public class StockService {
 
         return mapper.toDtoList(stocks);
     }
+    @Cacheable(value = "stocks", key = "#stockId")
     public StockResponseDto getStock(Long stockId) {
         Stock stock = stockRepository.findById(stockId)
                 .orElseThrow(() ->
@@ -38,7 +42,7 @@ public class StockService {
         return mapper.toDto(stock);
     }
 
-
+    @CachePut(value = "stocks", key = "'all'")
     public void  createdStocks(StockDto stock) {
         Product existingProduct = productRepository.findById(stock.getProductId())
                 .orElseThrow(() ->
@@ -78,4 +82,4 @@ public class StockService {
             }
             stockRepository.deleteById(stockId);
         }
-}
+}
