@@ -17,6 +17,8 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 
 @Configuration
 public class RedisConfig {
@@ -37,17 +39,29 @@ public class RedisConfig {
         GenericJackson2JsonRedisSerializer jsonSerializer = new GenericJackson2JsonRedisSerializer(objectMapper);
 
         //default config
-        RedisCacheConfiguration defaultConfig = RedisCacheConfiguration
-                .defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(30))
-                .computePrefixWith(cacheName -> cacheName + ":")
-                .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
-                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(jsonSerializer))
-                .disableCachingNullValues();
+        RedisCacheConfiguration defaultConfig = this.getRedisCacheConfig(30,jsonSerializer);
 
+        //pagination configuration
+        RedisCacheConfiguration paginatedConfig = this.getRedisCacheConfig(5,jsonSerializer);
+
+        //paginated cache with 5mins ttl
+        Map<String, RedisCacheConfiguration> paginationCacheConfigs = new HashMap<>();
+
+        paginationCacheConfigs.put("products-paginated",paginatedConfig);
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
+                .withInitialCacheConfigurations(paginationCacheConfigs)
                 .build();
+    }
+
+    private RedisCacheConfiguration getRedisCacheConfig(Integer duration, GenericJackson2JsonRedisSerializer jsonSerializer){
+            return  RedisCacheConfiguration
+                    .defaultCacheConfig()
+                    .entryTtl(Duration.ofMinutes(duration))
+                    .computePrefixWith(cacheName -> cacheName + ":")
+                    .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
+                    .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(jsonSerializer))
+                    .disableCachingNullValues();
     }
 }
 
