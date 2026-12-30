@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty; // NEW
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +26,7 @@ import java.util.Map;
 public class RedisConfig {
 
     @Bean
+    @ConditionalOnProperty(name = "spring.cache.type", havingValue = "redis", matchIfMissing = true) // NEW
     public CacheManager cacheManager(RedisConnectionFactory connectionFactory){
         //buil json serializer for redis
         GenericJackson2JsonRedisSerializer jsonSerializer = this.buildRedisJsonSerializer();
@@ -47,8 +49,8 @@ public class RedisConfig {
 
     private GenericJackson2JsonRedisSerializer buildRedisJsonSerializer(){
         PolymorphicTypeValidator typeValidator =  BasicPolymorphicTypeValidator.builder()
-                                                 .allowIfSubType(Object.class)
-                                                 .build();
+                .allowIfSubType(Object.class)
+                .build();
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new JavaTimeModule());
@@ -61,13 +63,12 @@ public class RedisConfig {
     }
 
     private RedisCacheConfiguration getRedisCacheConfig(Integer duration, GenericJackson2JsonRedisSerializer jsonSerializer){
-            return  RedisCacheConfiguration
-                    .defaultCacheConfig()
-                    .entryTtl(Duration.ofMinutes(duration))
-                    .computePrefixWith(cacheName -> cacheName + ":")
-                    .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
-                    .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(jsonSerializer))
-                    .disableCachingNullValues();
+        return  RedisCacheConfiguration
+                .defaultCacheConfig()
+                .entryTtl(Duration.ofMinutes(duration))
+                .computePrefixWith(cacheName -> cacheName + ":")
+                .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
+                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(jsonSerializer))
+                .disableCachingNullValues();
     }
 }
-
