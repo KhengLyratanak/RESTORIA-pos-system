@@ -95,7 +95,7 @@ public class OrderService {
     }
 
     @Transactional
-    public void createOrder(OrderCreateDto payload) {
+    public OrderResponseDto createOrder(OrderCreateDto payload) {
         stockManagementService.reserveStockforOrder(payload.getOrderItems());
         Order order = orderMapper.toEntity(payload);
 
@@ -112,6 +112,7 @@ public class OrderService {
 
         orderPricingService.calculate(order);
         orderRepository.save(order);
+        return orderMapper.toResponseDto(order);
     }
 
     /** Gives (or removes, with value 0) a discount on an order that is not paid yet. */

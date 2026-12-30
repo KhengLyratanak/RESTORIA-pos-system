@@ -27,10 +27,10 @@ public class OrderController {
 
     @PostMapping
     public ResponseEntity<Response> placeOrder(@Valid @RequestBody OrderCreateDto payload){
-         orderService.createOrder(payload);
+         OrderResponseDto order = orderService.createOrder(payload);
 
          return ResponseEntity.status(HttpStatus.CREATED)
-                 .body(Response.success("201","sucess","successfully created order"));
+                 .body(Response.success("201","sucess","successfully created order", order));
     }
 
     @PatchMapping("/{id}/discount")
