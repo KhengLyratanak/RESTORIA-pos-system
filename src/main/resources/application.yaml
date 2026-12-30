@@ -38,14 +38,6 @@ spring:
       hibernate:
         format_sql: false
 
-  json-placeholder:
-    base-url: https://jsonplaceholder.typicode.com
-    uri:
-      posts: /posts
-      comments: /comments
-
-
-
 server:
   port: ${PORT:8080}
 
@@ -64,6 +56,12 @@ config:
       supplier: /suppliers/paginated
       user: /users/paginated
       order: /orders/paginated
+
+  json-placeholder:
+    base-url: https://jsonplaceholder.typicode.com
+    uri:
+      posts: /posts
+      comments: /comments
 
 bakong:
   base-url: https://api-bakong.nbc.gov.kh

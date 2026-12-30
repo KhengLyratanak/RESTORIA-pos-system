@@ -17,6 +17,7 @@ import java.util.HashMap;
 public class ApplicationConfiguration {
     private Security security;
     private Pagination pagination;
+    private jsonPlaceholder jsonPlaceholder;
 
     @Getter
     @Setter
@@ -24,6 +25,7 @@ public class ApplicationConfiguration {
         private String secret;
         private long expiration;
         private long refreshTokenExpiration;
+
     }
 
     @Getter
@@ -34,6 +36,21 @@ public class ApplicationConfiguration {
 
         public String getUrlByResource(String resource){
             return baseUrl.concat(uri.getOrDefault(resource,""));
+        }
+
+    }
+    @Getter
+    @Setter
+    public static  class jsonPlaceholder{
+        private String baseUrl;
+        private HashMap<String,String> uri;
+
+        public String getPostsUri(){
+            return uri.get("posts");
+        }
+
+        public String getCommentsUri(){
+            return uri.get("comments");
         }
 
     }

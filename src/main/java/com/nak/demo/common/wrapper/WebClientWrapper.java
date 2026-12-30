@@ -23,7 +23,7 @@ public class WebClientWrapper {
                 .timeout(Duration.ofMillis(5000))
                 .retryWhen(Retry.backoff(3,Duration.ofSeconds(1)))
                 .block();
-
     }
+
 
 }
