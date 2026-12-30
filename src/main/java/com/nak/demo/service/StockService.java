@@ -12,7 +12,6 @@ import com.nak.demo.exception.model.UnprocessableEntityException;
 import com.nak.demo.mapper.StockMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -42,7 +41,7 @@ public class StockService {
         return mapper.toDto(stock);
     }
 
-    @CachePut(value = "stocks", key = "'all'")
+    @CacheEvict(value = {"stocks", "products", "products-paginated"}, allEntries = true)
     public void  createdStocks(StockDto stock) {
         Product existingProduct = productRepository.findById(stock.getProductId())
                 .orElseThrow(() ->
@@ -52,6 +51,7 @@ public class StockService {
         stockRepository.save(stockEntity);
     }
 
+    @CacheEvict(value = {"stocks", "products", "products-paginated"}, allEntries = true)
     public void adjustQuantity(Long stockId, UpdateStockDto updateStock) {
         Stock existingStock = stockRepository.findById(stockId)
 
@@ -76,6 +76,7 @@ public class StockService {
         stockRepository.save(existingStock);
 
     }
+        @CacheEvict(value = {"stocks", "products", "products-paginated"}, allEntries = true)
         public void deletedStock(Long stockId) {
             if (!stockRepository.existsById(stockId)) {
                 throw new ResourceNotFoundException("stock not found with id : " + stockId);

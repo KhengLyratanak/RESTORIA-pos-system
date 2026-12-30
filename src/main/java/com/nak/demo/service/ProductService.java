@@ -14,9 +14,7 @@ import com.nak.demo.mapper.ProductMapper;
 import com.nak.demo.web.CloudinaryStorage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -52,7 +50,7 @@ public class ProductService {
     public PagenatedResponse listProductWithPagination(Pageable pageable) {
         Page<Product> productPages = productRepository.findAll(pageable);
         Page<ProductResponseDto> productPagesDto = productPages.map(product -> mapper.toDto(product));
-        return PagenatedResponse.from(productPagesDto, appConfig.getPagination().getUrlByResource("stock"));
+        return PagenatedResponse.from(productPagesDto, appConfig.getPagination().getUrlByResource("product"));
 
     }
 
@@ -70,7 +68,7 @@ public class ProductService {
                         new ResourceNotFoundException("product not found with id:" +productId));
             return mapper.toDto(product);
     }
-    @CachePut(value = "products", key = "'all'")
+    @CacheEvict(value = {"products", "products-paginated"}, allEntries = true)
     public void createProduct(ProductDto product) {
         if (productRepository.existsByProductName(product.getName())) {
             throw new DuplicateException("product is already existed");
@@ -80,10 +78,7 @@ public class ProductService {
         productRepository.save(productEntity);
 
     }
-    @Caching(evict = {
-            @CacheEvict(value = "products", key = "#productId"),
-            @CacheEvict(value = "products", key = "'all'")
-    })
+    @CacheEvict(value = {"products", "products-paginated"}, allEntries = true)
     public void updateProduct(Long productId, ProductDto payload) {
         Product existing = productRepository.findById(productId)
                 .orElseThrow(() ->
@@ -94,10 +89,7 @@ public class ProductService {
         productRepository.save(existing);
 
     }
-    @Caching(evict = {
-            @CacheEvict(value = "products", key = "#productId"),
-            @CacheEvict(value = "products", key = "'all'")
-    })
+    @CacheEvict(value = {"products", "products-paginated"}, allEntries = true)
     public void deleteProduct(Long productId) {
         if (!productRepository.existsById(productId)) {
             throw new ResourceNotFoundException("product not found with id :" + productId);
@@ -118,6 +110,7 @@ public class ProductService {
     /** Folder the photos are written to; served at /uploads/** by UploadConfig. */
     public static final Path IMAGE_DIR = Paths.get("uploads", "products");
 
+    @CacheEvict(value = {"products", "products-paginated"}, allEntries = true)
     public String saveImage(Long productId, MultipartFile file) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("product not found with id :" + productId));
@@ -155,6 +148,7 @@ public class ProductService {
         return product.getImageUrl();
     }
 
+    @CacheEvict(value = {"products", "products-paginated"}, allEntries = true)
     public void removeImage(Long productId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("product not found with id :" + productId));
@@ -178,6 +172,7 @@ public class ProductService {
     }
 
     /** Put a menu item in a category, or take it out of any category when categoryId is null. */
+    @CacheEvict(value = {"products", "products-paginated"}, allEntries = true)
     public void setCategory(Long productId, Long categoryId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("product not found with id :" + productId));
